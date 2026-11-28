@@ -1,7 +1,7 @@
 # SentinelForge: 2026 State-of-the-Art (SOTA) Architecture
 
 ## 1. Introduction
-SentinelForge is an enterprise-grade Space Domain Awareness (SDA) pipeline designed to solve the 10-15% catalog staleness problem currently plaguing the U.S. Space Surveillance Network. 
+SentinelForge is a personal prototype of a Space Domain Awareness (SDA) pipeline, built to explore the catalog staleness problem in space surveillance. It is not an operational system; see the "Status and scope" section of the README for what is real, simulated and reference-only.
 
 Traditional SDA pipelines suffer from three major bottlenecks:
 1. **Bandwidth:** Sending raw 32MB frames from remote optical sites to the cloud is slow and expensive.
@@ -13,10 +13,10 @@ Traditional SDA pipelines suffer from three major bottlenecks:
 ## 2. Elevating the Science (The SOTA 2026 Upgrade)
 To move beyond 2020-era industry standards, SentinelForge incorporates **twenty** major theoretical and engineering advancements spanning orbital mechanics, sensor physics, machine learning, applied astrophysics, site resilience, and operational workflow:
 
-### A. Contrastive Light-Curve Fingerprinting (Surpassing IRL)
+### A. Contrastive Light-Curve Fingerprinting
 * **The SOTA Method:** SentinelForge (`light_curve_analyzer.py`) uses a self-supervised Transformer encoder to map photometric light curves into a 128-dim embedding space. Anomalies are detected as "embedding drift" — no hand-designed reward function required.
 
-### B. Differentiable Optimal Transport for Data Association (Surpassing MFAST)
+### B. Differentiable Optimal Transport for Data Association
 * **The SOTA Method:** `graph_associator.py` uses a Graph Neural Network to learn the cost matrix and solves the assignment via Sinkhorn optimal transport — O(N²), differentiable, GPU-native.
 
 ### C. Physics-Informed Neural Networks (PINNs) for Orbit Determination
@@ -90,7 +90,7 @@ To move beyond 2020-era industry standards, SentinelForge incorporates **twenty*
   - **AI Chat Interface:** Compact command overlay for natural-language queries against the ops center state.
 
 ### T. Site Resilience & Autonomic Self-Healing Engine
-* **The SOTA Method:** `sentinel_resilience.js` implements a **10-subsystem autonomic recovery engine** ensuring 99.94% fleet uptime without human intervention:
+* **The SOTA Method:** `sentinel_resilience.js` simulates a **10-subsystem autonomic recovery engine** for the demo network (the uptime figure it displays is a simulation value, not a measured result):
   1. **Watchdog Timer** — Hardware WDT (Intel TCO + IPMI/BMC), 30s timeout, hard reset on kernel panic.
   2. **Process Supervisor** — systemd `Restart=always` with 5s restart delay for all pipeline services.
   3. **GPU Thermal Governor** — 3-tier throttle at 85°C/90°C/95°C with automatic resume at 75°C.
@@ -131,17 +131,17 @@ The `models/` directory contains **actual trained weights** produced by `train_m
 - `streak_det.onnx` — ONNX export (opset 17, ready for TensorRT compilation)
 
 ### Training Pipeline
-`generate_training_artifacts.py` produces full ML engineering documentation for 5 models:
+Only the streak-detection CNN is actually trained (on synthetic data). `generate_training_artifacts.py` writes documentation templates for all 5 architectures from preset values; the metrics in those files are illustrative targets, not results from training runs.
 
-| Model | Parameters | Training Data | Key Metric |
-|-------|-----------|---------------|------------|
-| Streak Detection CNN | 541,699 | 90K synthetic cutouts | 98.31% test accuracy |
-| PINN Orbit (J2-J6+Drag) | 201,734 | 450K SP ephemeris residuals | 0.48 km RMSE |
-| Contrastive Light Curve Encoder | 892,416 | 558K light curve passes | 0.971 AUC |
-| FNO Propagator | 1,245,190 | 700K RK78 ground truth orbits | 0.19 km RMSE (340× faster than RK78) |
-| Thermospheric Density Corrector | 25,601 | 2.4M CHAMP/GRACE/GOCE densities | 42.3% → 18.7% density error |
+| Model | Parameters | Status |
+|-------|-----------|--------|
+| Streak Detection CNN | 541,699 | Trained on synthetic cutouts |
+| PINN Orbit (J2-J6+Drag) | 201,734 | Reference architecture, not trained |
+| Contrastive Light Curve Encoder | 892,416 | Reference architecture, not trained |
+| FNO Propagator | 1,245,190 | Reference architecture, not trained |
+| Thermospheric Density Corrector | 25,601 | Reference architecture, not trained |
 
-Each model ships with:
+Each generated template includes:
 - **Model Card** (Markdown) — architecture, hyperparameters, dataset, results tables, inference latency
 - **Training Log** (JSON) — per-epoch train/val loss, learning rate schedule, best epoch
 - **Reproducibility instructions** — exact commands to retrain from scratch

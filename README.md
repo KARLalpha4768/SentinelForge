@@ -1,10 +1,18 @@
 # SentinelForge
 
-**Enterprise Architecture Demonstration — Space Domain Awareness (SDA)**
+**Personal Architecture Prototype — Space Domain Awareness (SDA)**
 
-> **🚀 Live Demo:** [**sentinelforge.vercel.app**](https://sentinelforge.vercel.app/sentinel_ops.html) — Full operations center with CesiumJS 3D globe, live CelesTrak satellite data, and real-time telemetry simulation. No login required.
+> **🚀 Live Demo:** [**sentinelforge.vercel.app**](https://sentinelforge.vercel.app/sentinel_ops.html) — Operations center with CesiumJS 3D globe, live CelesTrak satellite data, and simulated sensor telemetry. No login required.
 
-SentinelForge is a full-stack space surveillance pipeline that pushes ML inference to the edge, fuses multi-sensor observations in the cloud, and applies state-of-the-art astrophysics to solve the catalog staleness problem plaguing the U.S. Space Surveillance Network.
+SentinelForge is a prototype of a full-stack space surveillance pipeline: ML inference at the edge, multi-sensor fusion in the cloud, and orbital-mechanics modules aimed at the catalog staleness problem in space domain awareness.
+
+### Status and scope
+
+SentinelForge is a personal learning and portfolio project, not an operational system. It was built by directing a team of 20 AI agents (see `agents/`) that generated, tested, reviewed and documented the code.
+
+- **Real:** the ops center loads the public CelesTrak GP catalog; the Python orbital-mechanics and science modules run and pass their tests; the streak-detection CNN trains on synthetic data and its checkpoint is included.
+- **Simulated:** ground-station telemetry, the 172-site network (modeled on public descriptions of real networks), self-healing events, and the ASCOM observatory layer (simulation mode by default).
+- **Reference only:** the C++/CUDA edge pipeline and the cloud infrastructure code (Terraform, Kubernetes, Kafka) target hardware and services this project has not been deployed on.
 
 **19,000+ lines of code** across **85+ files** — Python, C++/CUDA, HTML/JS, Terraform, Kubernetes.
 
@@ -112,12 +120,12 @@ sentinelforge/
 
 ## The Science & Engineering (20 SOTA Modules)
 
-SentinelForge implements twenty state-of-the-art techniques spanning orbital mechanics, sensor physics, machine learning, applied astrophysics, site resilience, and operational engineering. See [`SOTA_2026_EXECUTIVE_SUMMARY.md`](SOTA_2026_EXECUTIVE_SUMMARY.md) for full details.
+SentinelForge includes prototype implementations of twenty techniques drawn from current research in orbital mechanics, sensor physics, machine learning, applied astrophysics, site resilience, and operational engineering. They are working sketches for learning and demonstration, not validated against operational data. See [`SOTA_2026_EXECUTIVE_SUMMARY.md`](SOTA_2026_EXECUTIVE_SUMMARY.md) for full details.
 
 | # | Module | Technique | What It Solves |
 |---|--------|-----------|---------------|
 | A | `light_curve_analyzer.py` | Contrastive Transformer embeddings | Satellite anomaly detection without IRL |
-| B | `graph_associator.py` | GNN + Sinkhorn optimal transport | O(N²) data association (surpasses MFAST) |
+| B | `graph_associator.py` | GNN + Sinkhorn optimal transport | O(N²) data association |
 | C | `pinn_orbit.py` | Physics-Informed Neural Network | Sparse-data orbit determination |
 | D | `non_gaussian_pc.py` | Skewness tensor propagation | False-alarm collision reduction |
 | E | `digital_twin.html` + `twin_ws.py` | CesiumJS + WebSocket | Real-time 3D visualization |
@@ -135,7 +143,7 @@ SentinelForge implements twenty state-of-the-art techniques spanning orbital mec
 | Q | `conjunction_decision.py` | Risk tier + maneuver planning | Actionable conjunction response |
 | R | `covariance_realism.py` | NEES + CCR validation | Filter overconfidence detection |
 | S | `sentinel_ops.html` + 4 JS modules | Live ops center + CelesTrak + Cesium Ion | Mission ops, 3-tier field docs, live data |
-| T | `sentinel_resilience.js` | 10-subsystem autonomic engine | 99.94% fleet uptime, self-healing |
+| T | `sentinel_resilience.js` | 10-subsystem autonomic engine (simulated) | Self-healing behavior for the demo network |
 
 ---
 
@@ -272,12 +280,12 @@ uvicorn src.api.twin_ws:app --port 8001
 
 | Layer | Technology |
 |-------|-----------| 
-| Edge Inference | C++/CUDA on NVIDIA Jetson AGX Orin |
+| Edge Inference | C++/CUDA targeting NVIDIA Jetson AGX Orin (reference code) |
 | Cloud Backend | FastAPI + Async Kafka + PostgreSQL/PostGIS |
 | ML Framework | PyTorch + ONNX + TensorRT |
 | Visualization | CesiumJS 3D globe + WebSocket (1Hz streaming) |
 | Live Data | CelesTrak GP catalog (10,000+ active satellites, no auth) |
-| Self-Healing | 10-subsystem autonomic engine (watchdog, circuit breaker, canary deploy) |
+| Self-Healing | 10-subsystem autonomic engine, simulated in the ops center (watchdog, circuit breaker, canary deploy) |
 | Orchestration | Kubernetes (EKS) + Docker |
 | Infrastructure | Terraform (AWS EKS/MSK/RDS) |
 | CI/CD | GitHub Actions |
@@ -287,17 +295,19 @@ uvicorn src.api.twin_ws:app --port 8001
 
 ## ML Training Pipeline
 
-SentinelForge ships **5 trained models** with full reproducibility artifacts (model cards, training logs, per-epoch loss curves):
+SentinelForge defines **5 model architectures**. One is trained; the other four are reference designs:
 
-| Model | Architecture | Training Data | Key Metric | Inference |
-|-------|-------------|---------------|------------|-----------|
-| `streak_detection_cnn` | Conv2d(1-32-64-128)+FC | 90K synthetic cutouts | Test acc: 98.31% | 0.34ms |
-| `pinn_orbit_j2drag` | MLP+PhysicsLoss(J2-J6+Drag) | 450K SP ephemeris residuals | RMSE: 0.48 km | 0.12ms |
-| `contrastive_lightcurve` | Transformer(d=128,h=4,L=3) | 558K light curve passes | AUC: 0.971 | 1.2ms |
-| `fno_propagator` | FourierLayer x4 | 700K RK78 ground truth | RMSE: 0.19 km (340x faster) | 0.08ms |
-| `thermospheric_corrector` | MLP residual on NRLMSISE-00 | 2.4M CHAMP/GRACE densities | 42.3% -> 18.7% error | 0.02ms |
+| Model | Architecture | Status |
+|-------|-------------|--------|
+| `streak_detection_cnn` | Conv2d(1-32-64-128)+FC | **Trained** on synthetic cutouts; checkpoint and ONNX export in `models/` |
+| `pinn_orbit_j2drag` | MLP+PhysicsLoss(J2-J6+Drag) | Reference architecture, not trained |
+| `contrastive_lightcurve` | Transformer(d=128,h=4,L=3) | Reference architecture, not trained |
+| `fno_propagator` | FourierLayer x4 | Reference architecture, not trained |
+| `thermospheric_corrector` | MLP residual on NRLMSISE-00 | Reference architecture, not trained |
 
-**Total: 2,906,640 parameters across 5 models.** All exported to ONNX (opset 17). TensorRT compilation targets Jetson AGX Orin (sm_87).
+> **About `output/training_artifacts/`:** those model cards, training logs and benchmark files are produced by `generate_training_artifacts.py` from preset values. They show the intended reporting format and target metrics, not results from actual training runs. Run `train_model.py` to get real metrics for the streak-detection CNN.
+
+ONNX export uses opset 17; TensorRT compilation targets Jetson AGX Orin (sm_87).
 
 ```bash
 # Train the streak detection model (generates .pth + .onnx)
@@ -307,7 +317,7 @@ python output/builds/src/train_model.py
 python output/builds/src/generate_training_artifacts.py
 ```
 
-The `models/` directory contains the actual trained `.pth` checkpoint and `.onnx` export from the streak detection CNN. See `training_artifacts/` for per-model cards and epoch-by-epoch training history.
+The `models/` directory contains the trained `.pth` checkpoint and `.onnx` export from the streak detection CNN.
 
 ---
 
@@ -328,7 +338,7 @@ make -j$(nproc)
 
 ## Site Resilience & Self-Healing
 
-SentinelForge implements a **10-subsystem autonomic recovery engine** to maintain 99.94% fleet uptime without human intervention:
+The ops center simulates a **10-subsystem autonomic recovery engine**: a design for how a ground-station network could recover from common faults without manual intervention. The uptime figure shown in the dashboard is a simulation value, not a measured result.
 
 | # | Subsystem | What It Does | Recovery Time |
 |---|-----------|-------------|---------------|
@@ -468,7 +478,7 @@ Downloads a real HST/WFPC2 FITS frame from NASA GSFC, or generates a synthetic 2
 
 ## ASCOM Hardware Abstraction Layer
 
-The ASCOM HAL (`output/builds/src/hardware/ascom_hal.py`) implements production-grade observatory control:
+The ASCOM HAL (`output/builds/src/hardware/ascom_hal.py`) is an observatory-control layer that runs in simulation mode by default (it can also drive ASCOM simulator devices on Windows):
 
 ```bash
 python output/builds/src/hardware/ascom_hal.py
@@ -491,11 +501,9 @@ python output/builds/src/hardware/ascom_hal.py
 
 ## Author
 
-**Karl David** — Principal Engineer, Kham Enterprises LLC
+**Karl David** — Rochester, NY ([LinkedIn](https://www.linkedin.com/in/karldavid-data/))
 
-Built as an enterprise architecture demonstration of autonomous space surveillance engineering. The system demonstrates that a single engineer can architect and operate the equivalent of a 20-person team through AI agent orchestration, while implementing research-grade astrophysics across 18 scientific domains.
-
-> *This system was designed to demonstrate the full scope of a Senior Space Surveillance Engineer role — from edge GPU processing and sensor hardware integration to autonomous observatory operations and mission-level decision support. Every module maps directly to the Slingshot Global Sensor Network architecture: detect, track, identify, characterize, screen, and task.*
+A personal project, built independently of my work at Kham Enterprises. I set the goals and architecture and directed a team of 20 AI agents that generated, tested, reviewed and documented the code. The aim was to see how far one person could take a complex engineering system with agent orchestration, and to learn the space-surveillance workflow end to end: detect, track, identify, characterize, screen, and task.
 
 ---
 
