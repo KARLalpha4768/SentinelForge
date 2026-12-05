@@ -11,7 +11,7 @@ SentinelForge is a prototype of a full-stack space surveillance pipeline: ML inf
 SentinelForge is a personal learning and portfolio project, not an operational system. It was built by directing a team of 20 AI agents (see `agents/`) that generated, tested, reviewed and documented the code.
 
 - **Real:** the ops center loads the public CelesTrak GP catalog; the Python orbital-mechanics and science modules run and pass their tests; the streak-detection CNN trains on synthetic data and its checkpoint is included.
-- **Simulated:** ground-station telemetry, the 172-site network (modeled on public descriptions of real networks), self-healing events, and the ASCOM observatory layer (simulation mode by default).
+- **Simulated:** ground-station telemetry, the 172-site network (modeled on public descriptions of real networks), self-healing events, and the ASCOM observatory layer (simulation mode by default). The network names (USSF-SSN, LeoLabs, Slingshot, ExoAnalytic, ESA and others) label where the modeled sites come from; every status, detection count and link shown for them is invented. This project is not affiliated with any of them.
 - **Reference only:** the C++/CUDA edge pipeline and the cloud infrastructure code (Terraform, Kubernetes, Kafka) target hardware and services this project has not been deployed on.
 
 **19,000+ lines of code** across **85+ files** — Python, C++/CUDA, HTML/JS, Terraform, Kubernetes.
@@ -28,7 +28,6 @@ sentinelforge/
 ├── knowledge.py                         # Domain knowledge loader
 ├── end_to_end_test.py                   # Full pipeline integration test
 ├── requirements.txt                     # Python dependencies
-├── CI_CD_pipeline.yml                   # GitHub Actions CI/CD
 ├── SOTA_2026_EXECUTIVE_SUMMARY.md       # Technical executive summary (A–N)
 │
 ├── agents/                              # 20-AGENT AI SYSTEM (5 Tiers)
@@ -105,11 +104,6 @@ sentinelforge/
 │   ├── streak_det_best.pth              #   PyTorch best checkpoint (2.5MB)
 │   ├── streak_det.onnx                  #   ONNX export (opset 17)
 │   └── streak_det.onnx.data             #   ONNX external weights
-│
-├── training_artifacts/                  # ML ENGINEERING EVIDENCE
-│   ├── TRAINING_SUMMARY.md              #   Fleet-wide model comparison table
-│   ├── *_model_card.md                  #   Per-model cards (arch, hyperparams, results)
-│   └── *_training_log.json             #   Per-epoch loss/accuracy curves
 │
 └── data/                                # DOMAIN KNOWLEDGE
     ├── sentinelforge.db                 #   Task/sprint tracking database
@@ -305,7 +299,7 @@ SentinelForge defines **5 model architectures**. One is trained; the other four 
 | `fno_propagator` | FourierLayer x4 | Reference architecture, not trained |
 | `thermospheric_corrector` | MLP residual on NRLMSISE-00 | Reference architecture, not trained |
 
-> **About `output/training_artifacts/`:** those model cards, training logs and benchmark files are produced by `generate_training_artifacts.py` from preset values. They show the intended reporting format and target metrics, not results from actual training runs. Run `train_model.py` to get real metrics for the streak-detection CNN.
+> The four untrained models have no results. Earlier versions of this repo included model cards, training logs and an "FNO vs SGP4" benchmark generated from preset or random values; they were removed because they could be mistaken for real results.
 
 ONNX export uses opset 17; TensorRT compilation targets Jetson AGX Orin (sm_87).
 
@@ -313,8 +307,6 @@ ONNX export uses opset 17; TensorRT compilation targets Jetson AGX Orin (sm_87).
 # Train the streak detection model (generates .pth + .onnx)
 python output/builds/src/train_model.py
 
-# Generate model cards and training logs for all models
-python output/builds/src/generate_training_artifacts.py
 ```
 
 The `models/` directory contains the trained `.pth` checkpoint and `.onnx` export from the streak detection CNN.

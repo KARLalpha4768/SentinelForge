@@ -1043,16 +1043,6 @@ function openProgrammerSheet(site) {
     ];
 
     // Slingshot-aligned job responsibilities
-    const slingshotAlign = [
-        { duty: 'Edge Software Architecture', desc: 'Design and maintain the C++/Python detection pipeline running on edge GPU nodes at each ground station', relevance: 'HIGH' },
-        { duty: 'Sensor Integration', desc: 'Write drivers and data adapters for optical/radar sensors, handling TDM/OEM message formats per CCSDS standards', relevance: 'HIGH' },
-        { duty: 'Autonomous Scheduling', desc: `Configure and tune the ${progStack.scheduler} to optimize sensor tasking based on conjunction priority and weather`, relevance: 'HIGH' },
-        { duty: 'Observability & Alerting', desc: `Maintain ${progStack.observability} dashboards. Define alert thresholds for GPU temp, disk, detection rate, uplink health`, relevance: 'MEDIUM' },
-        { duty: 'CI/CD & OTA Updates', desc: `Manage ${progStack.cicd} pipelines. Build, test, and ship edge firmware updates to ${STATE.sites.length}+ sites globally`, relevance: 'HIGH' },
-        { duty: 'ML Model Deployment', desc: `Package trained ${progStack.ml} models for edge inference. Optimize with TensorRT/ONNX for real-time streak detection`, relevance: 'HIGH' },
-        { duty: 'Field Technician Support', desc: 'Provide real-time guidance during hardware upgrades via secure comms. Debug sensor integration issues remotely', relevance: 'MEDIUM' },
-        { duty: 'Data Pipeline Ops', desc: 'Ensure edge-to-cloud data flow: raw frames → detections → orbit determination → catalog correlation', relevance: 'HIGH' },
-    ];
 
     // Communication protocol
     const commProtocol = [
@@ -1098,18 +1088,6 @@ function openProgrammerSheet(site) {
             </div>`).join('')}
         </div>
 
-        <h3>🎯 Slingshot Aerospace — Role Alignment</h3>
-        <table>
-            <tr><th>Responsibility</th><th>Description</th><th>Relevance</th></tr>
-            ${slingshotAlign.map(s => {
-                const col = s.relevance === 'HIGH' ? '#76ff03' : '#ffd740';
-                return `<tr>
-                    <td style="color:#e8eaf6;font-weight:600;font-size:9px;white-space:nowrap">${s.duty}</td>
-                    <td style="font-size:9px;color:#b0bec5">${s.desc}</td>
-                    <td><span style="color:${col};font-size:8px;font-weight:700">${s.relevance}</span></td>
-                </tr>`;
-            }).join('')}
-        </table>
 
         <h3>📡 Communication Protocol</h3>
         <table>
