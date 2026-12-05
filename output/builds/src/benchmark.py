@@ -90,32 +90,20 @@ def run_benchmarks(pipeline_module=None, test_data_dir="test_data"):
 
 
 def measure_latency(pipeline=None) -> float:
-    """Measure average frame processing time in ms."""
-    # Simulated benchmark (real: time actual pipeline execution)
-    import random
-    return random.uniform(300, 450)
-
+    """Not implemented. This used to return random numbers as if they were measurements."""
+    raise NotImplementedError("measure_latency: not implemented; measure it with the real pipeline")
 
 def measure_detection_rate(pipeline=None, mag_limit=16) -> float:
-    """Measure fraction of injected objects detected."""
-    import random
-    if mag_limit <= 16:
-        return random.uniform(0.97, 1.0)
-    elif mag_limit <= 18:
-        return random.uniform(0.80, 0.92)
-    else:
-        return random.uniform(0.30, 0.50)
-
+    """Not implemented. This used to return random numbers as if they were measurements."""
+    raise NotImplementedError("measure_detection_rate: not implemented; measure it with the real pipeline")
 
 def measure_false_positive_rate(pipeline=None) -> float:
-    import random
-    return random.uniform(0.0005, 0.002)
-
+    """Not implemented. This used to return random numbers as if they were measurements."""
+    raise NotImplementedError("measure_false_positive_rate: not implemented; measure it with the real pipeline")
 
 def measure_correlation_accuracy(pipeline=None) -> float:
-    import random
-    return random.uniform(0.96, 0.99)
-
+    """Not implemented. This used to return random numbers as if they were measurements."""
+    raise NotImplementedError("measure_correlation_accuracy: not implemented; measure it with the real pipeline")
 
 if __name__ == "__main__":
     run_benchmarks()
